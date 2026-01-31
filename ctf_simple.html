@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF Academy - مبسط</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: #000; color: #00ff41; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 30px; color: #00ff41; text-shadow: 0 0 10px #00ff41; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; color: #00ff41; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; background: #111; border: 2px solid #333; color: #00ff41; border-radius: 5px; }
+        input:focus { border-color: #00ff41; outline: none; }
+        button { background: #00ff41; color: #000; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 10px 5px; }
+        button:hover { background: #00cc33; }
+        .message { padding: 15px; border-radius: 5px; margin: 10px 0; font-weight: bold; }
+        .error { background: rgba(255, 0, 0, 0.2); color: #ff4444; border: 1px solid #ff4444; }
+        .success { background: rgba(0, 255, 65, 0.2); color: #00ff41; border: 1px solid #00ff41; }
+        .challenge { background: #111; border: 2px solid #00ff41; padding: 20px; margin: 20px 0; border-radius: 10px; }
+        .download-btn { background: #00ff41; color: #000; text-decoration: none; padding: 8px 16px; border-radius: 5px; display: inline-block; margin: 5px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CTF ACADEMY - مولد التحديات</h1>
+        
+        <div class="form-group">
+            <label>نوع التحدي:</label>
+            <select id="challenge-type" onchange="updateFileTypes()">
+                <option value="">اختر نوع التحدي</option>
+                <option value="steganography">Steganography - إخفاء البيانات</option>
+                <option value="forensics">Forensics - تحليل الملفات</option>
+                <option value="websec">Web Security - أمان الويب</option>
+                <option value="cryptography">Cryptography - التشفير</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>اسم التحدي:</label>
+            <input type="text" id="challenge-name" placeholder="مثال: تحدي الصورة المخفية">
+        </div>
+
+        <div class="form-group">
+            <label>الـ Flag:</label>
+            <input type="text" id="flag-input" placeholder="CTF{example_flag}">
+        </div>
+
+        <div class="form-group" id="file-group">
+            <label>رفع ملف:</label>
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.zip,.txt,.pdf">
+            <small id="file-help">الملفات المدعومة: jpg, jpeg, png, zip, txt, pdf</small>
+            <div id="file-message" class="hidden"></div>
+        </div>
+
+        <button onclick="createChallenge()">إنشاء التحدي</button>
+        <button onclick="clearForm()">مسح النموذج</button>
+
+        <div id="result" class="hidden"></div>
+    </div>
+
+    <script>
+        function updateFileTypes() {
+            const type = document.getElementById('challenge-type').value;
+            const fileInput = document.getElementById('file-input');
+            const fileHelp = document.getElementById('file-help');
+            const fileGroup = document.getElementById('file-group');
+            
+            if (type === 'cryptography') {
+                fileGroup.style.display = 'none';
+            } else {
+                fileGroup.style.display = 'block';
+                fileInput.accept = '.jpg,.jpeg,.png,.zip,.txt,.pdf';
+                fileHelp.textContent = 'الملفات المدعومة: jpg, jpeg, png, zip, txt, pdf';
+            }
+        }
+
+        function validateFile() {
+            const fileInput = document.getElementById('file-input');
+            const messageDiv = document.getElementById('file-message');
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                messageDiv.classList.add('hidden');
+                return true;
+            }
+            
+            const file = fileInput.files[0];
+            const allowedTypes = ['jpg', 'jpeg', 'png', 'zip', 'txt', 'pdf'];
+            const extension = file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedTypes.includes(extension)) {
+                messageDiv.innerHTML = `نوع الملف غير مدعوم: .${extension}<br>الأنواع المدعومة: ${allowedTypes.join(', ')}`;
+                messageDiv.className = 'message error';
+                messageDiv.classList.remove('hidden');
+                return false;
+            }
+            
+            messageDiv.innerHTML = `تم اختيار الملف: ${file.name}`;
+            messageDiv.className = 'message success';
+            messageDiv.classList.remove('hidden');
+            return true;
+        }
+
+        document.getElementById('file-input').addEventListener('change', validateFile);
+
+        function createChallenge() {
+            const type = document.getElementById('challenge-type').value;
+            const name = document.getElementById('challenge-name').value;
+            const flag = document.getElementById('flag-input').value;
+            const fileInput = document.getElementById('file-input');
+            
+            if (!type || !name || !flag) {
+                showMessage('يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+            
+            if (type !== 'cryptography' && (!fileInput.files || fileInput.files.length === 0)) {
+                showMessage('يرجى رفع ملف للتحدي', 'error');
+                return;
+            }
+            
+            if (fileInput.files && fileInput.files.length > 0 && !validateFile()) {
+                return;
+            }
+            
+            processChallenge(type, name, flag, fileInput.files[0]);
+        }
+
+        function processChallenge(type, name, flag, file) {
+            const challenge = {
+                id: Date.now(),
+                name: name,
+                type: type,
+                flag: flag,
+                createdAt: new Date().toISOString()
+            };
+            
+            if (type === 'cryptography') {
+                const encrypted = btoa(flag.split('').map(c => 
+                    c.match(/[a-zA-Z]/) ? String.fromCharCode(((c.charCodeAt(0) - (c >= 'a' ? 97 : 65) + 13) % 26) + (c >= 'a' ? 97 : 65)) : c
+                ).join(''));
+                
+                displayResult(challenge, encrypted, null);
+            } else {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const fileData = e.target.result;
+                    displayResult(challenge, null, { data: fileData, name: name + '_challenge.' + file.name.split('.').pop() });
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function displayResult(challenge, encrypted, fileInfo) {
+            const resultDiv = document.getElementById('result');
+            let content = `
+                <div class="challenge">
+                    <h3>تم إنشاء التحدي: ${challenge.name}</h3>
+                    <p><strong>النوع:</strong> ${challenge.type}</p>
+                    <p><strong>التاريخ:</strong> ${new Date(challenge.createdAt).toLocaleDateString('ar-SA')}</p>
+            `;
+            
+            if (encrypted) {
+                content += `<p><strong>النص المشفر:</strong> ${encrypted}</p>`;
+            }
+            
+            if (fileInfo) {
+                content += `<a href="${fileInfo.data}" download="${fileInfo.name}" class="download-btn">تحميل الملف</a>`;
+            }
+            
+            content += `
+                    <h4>الحل:</h4>
+                    <p><strong>الـ Flag:</strong> ${challenge.flag}</p>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = content;
+            resultDiv.classList.remove('hidden');
+            
+            showMessage('تم إنشاء التحدي بنجاح!', 'success');
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            
+            document.querySelector('.container').insertBefore(messageDiv, document.querySelector('.container').firstChild);
+            
+            setTimeout(() => messageDiv.remove(), 5000);
+        }
+
+        function clearForm() {
+            document.getElementById('challenge-type').value = '';
+            document.getElementById('challenge-name').value = '';
+            document.getElementById('flag-input').value = '';
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-message').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('file-group').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

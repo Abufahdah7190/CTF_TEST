@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> CYBER CTF ACADEMY </title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1><i class="fas fa-shield-alt"></i> CYBER CTF ACADEMY</h1>
+            <div class="nav-links">
+                <button onclick="showPage('create')" class="nav-btn active"><i class="fas fa-plus-circle"></i> إنشاء</button>
+                <button onclick="showPage('challenges')" class="nav-btn"><i class="fas fa-flag"></i> التحديات</button>
+                <button onclick="showPage('solutions')" class="nav-btn"><i class="fas fa-key"></i> الحلول</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- صفحة إنشاء التحدي -->
+        <div id="create-page" class="page active">
+            <h2><i class="fas fa-code"></i> اختر نوع التحدي</h2>
+            
+            <div class="challenge-categories">
+                <div class="category-card" onclick="selectCategory('steganography')">
+                    <div class="category-icon"><i class="fas fa-image"></i></div>
+                    <h3>STEGANOGRAPHY</h3>
+                    <p>إخفاء البيانات في الصور</p>
+                </div>
+                
+                <div class="category-card" onclick="selectCategory('cryptography')">
+                    <div class="category-icon"><i class="fas fa-lock"></i></div>
+                    <h3>CRYPTOGRAPHY</h3>
+                    <p>تشفير وفك التشفير</p>
+                </div>
+                
+                <div class="category-card" onclick="selectCategory('forensics')">
+                    <div class="category-icon"><i class="fas fa-search"></i></div>
+                    <h3>FORENSICS</h3>
+                    <p>تحليل الملفات والبيانات</p>
+                </div>
+                
+                <div class="category-card" onclick="selectCategory('websec')">
+                    <div class="category-icon"><i class="fas fa-bug"></i></div>
+                    <h3>WEB SECURITY</h3>
+                    <p>كشف ثغرات المواقع</p>
+                </div>
+            </div>
+            
+            <div id="challenge-form-container" class="form-container hidden">
+                <form id="challenge-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> اسم التحدي:</label>
+                        <input type="text" id="challenge-name" required>
+                    </div>
+                    
+                    <div class="form-group" id="flag-group">
+                        <label><i class="fas fa-flag"></i> الـ Flag:</label>
+                        <input type="text" id="flag-input" placeholder="CTF{example_flag}">
+                    </div>
+                    
+                    <div class="form-group" id="file-input-group">
+                        <label><i class="fas fa-upload"></i> رفع ملفات:</label>
+                        <input type="file" id="file-input">
+                        <small id="file-help">الملفات المدعومة: jpg, jpeg, png, zip, txt, pdf</small>
+                        <div id="file-validation" class="file-validation hidden"></div>
+                    </div>
+                    
+                    <div class="form-group" id="url-input-group" style="display: none;">
+                        <label><i class="fas fa-link"></i> رابط الموقع:</label>
+                        <input type="url" id="url-input" placeholder="https://example.com">
+                        <small>للتحديات التعليمية فقط (محاكاة)</small>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary"><i class="fas fa-rocket"></i> إنشاء التحدي</button>
+                    <button type="button" class="btn-secondary" onclick="backToCategories()"><i class="fas fa-arrow-right"></i> العودة</button>
+                </form>
+            </div>
+            
+            <div id="challenge-result" class="challenge-result hidden">
+                <div id="challenge-display"></div>
+                <div id="solution-display"></div>
+            </div>
+        </div>
+
+        <!-- صفحة التحديات -->
+        <div id="challenges-page" class="page">
+            <h2>التحديات المتاحة</h2>
+            <div id="challenges-list"></div>
+        </div>
+
+        <!-- صفحة الحلول -->
+        <div id="solutions-page" class="page">
+            <h2>حلول التحديات</h2>
+            <div id="solutions-list"></div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
